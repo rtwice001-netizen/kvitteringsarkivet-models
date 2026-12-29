@@ -1,0 +1,49 @@
+name: Oppdater AI-modellkatalog
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-models:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hent repo
+        uses: actions/checkout@v4
+
+      - name: Sett opp Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Kjør ukentlig modelloppdatering
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: node scripts/update-models.mjs
+
+      - name: Valider models.json
+        run: node scripts/update-models.mjs --validate-only
+
+      - name: Opprett eller oppdater Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/weekly-models-update
+          base: main
+          delete-branch: true
+          add-paths: models.json
+          commit-message: 'chore: foreslå oppdatert models.json'
+          title: 'Ukentlig forslag til oppdatering av models.json'
+          body: |
+            Denne Pull Request-en ble opprettet automatisk av den ukentlige modellagenten (`scripts/update-models.mjs`).
+
+            **Sjekkliste før merge:**
+            - [ ] Kontroller at nye/endrede priser stemmer med leverandørenes offisielle prissider.
+            - [ ] Kontroller eventuelle nye `deprecated`- eller `retired`-regler og sluttdatoer.
+            - [ ] Bekreft at ingen uprøvde modeller er satt til `functionalityStatus: "verified"` (kun menneskelig test i appen gir verifisert status).
+            - [ ] Merk: endringen slår inn i appen innen 24 timer (eller umiddelbart ved «Oppdater modelliste») etter merge til `main`.

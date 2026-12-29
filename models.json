@@ -1,0 +1,1012 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-29T00:00:00.000Z",
+  "curatedModels": [
+    {
+      "id": "gemini-3.5-flash-lite",
+      "provider": "gemini",
+      "label": "Gemini 3.5 Flash-Lite",
+      "description": "Verifisert standardmodell for rask og rimelig lesing av bilder og PDF-fakturaer.",
+      "capabilities": {
+        "image": "verified",
+        "pdf": "verified",
+        "structuredJson": "verified"
+      },
+      "scores": {
+        "docQuality": 34,
+        "latency": 10
+      },
+      "functionalityStatus": "verified",
+      "functionalitySource": "Verifisert ende-til-ende på Android i Kvitteringsarkivet (JPEG + norsk PDF-faktura + EUR-faktura) mot Gemini v1beta inlineData og responseSchema",
+      "lastVerifiedAt": "2026-12-27",
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "verified",
+        "promptPerMillionUsd": 0.3,
+        "completionPerMillionUsd": 2.5,
+        "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-3.5-flash-lite)",
+        "verifiedAt": "2026-12-28"
+      }
+    },
+    {
+      "id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "label": "Gemini 3.1 Flash-Lite",
+      "description": "Rimelig Gemini Flash-Lite-modell for bilde- og PDF-lesing (ikke testet i appen ennå).",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 31,
+        "latency": 10
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv Gemini 3.x Flash-Lite-modell (ai.google.dev) med multimodal bilde-/PDF-støtte; ikke testet i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "catalog",
+        "promptPerMillionUsd": 0.25,
+        "completionPerMillionUsd": 1.5,
+        "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-3.1-flash-lite)",
+        "verifiedAt": "2026-12-28"
+      }
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "provider": "gemini",
+      "label": "Gemini 3.8 Flash",
+      "description": "Nyere rask Gemini Flash-modell med sterk tabell- og PDF-forståelse.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 35,
+        "latency": 9
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv Gemini 3.x Flash-modell (ai.google.dev) med multimodal bilde-/PDF-støtte; ikke testet i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "catalog",
+        "promptPerMillionUsd": 0.75,
+        "completionPerMillionUsd": 3.75,
+        "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-3.8-flash intro t.o.m. 2026-12-31)",
+        "verifiedAt": "2026-12-28"
+      }
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "provider": "gemini",
+      "label": "Gemini 4 Hydrogen",
+      "description": "Gemini 4-modell med høy nøyaktighet på komplekse fakturaer og flersiders PDF.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 35,
+        "latency": 8
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv Gemini 4-modell (ai.google.dev) med multimodal bilde-/PDF-støtte; ikke testet i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "catalog",
+        "promptPerMillionUsd": 1.5,
+        "completionPerMillionUsd": 7.5,
+        "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-4-hydrogen)",
+        "verifiedAt": "2026-12-28"
+      }
+    },
+    {
+      "id": "gpt-6-luna",
+      "provider": "openai",
+      "label": "GPT-6 Luna",
+      "description": "Svært rimelig og rask OpenAI GPT-6-modell for bilags- og PDF-uthenting.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 33,
+        "latency": 10
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv kostnadseffektiv GPT-6-modell (platform.openai.com) for visuell og strukturert uthenting; ikke testet i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "catalog",
+        "promptPerMillionUsd": 0.1,
+        "completionPerMillionUsd": 0.5,
+        "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6-luna <=272K)",
+        "verifiedAt": "2026-12-28",
+        "maxPromptTokensForPrice": 272000
+      }
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "provider": "openai",
+      "label": "GPT-6.1 Terra",
+      "description": "OpenAI GPT-6-modell optimalisert for visuell resonnering og tabelluthenting.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 35,
+        "latency": 9
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv GPT-6-modell optimalisert for visuell resonnering og strukturerte data (platform.openai.com); ikke testet i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "catalog",
+        "promptPerMillionUsd": 1.0,
+        "completionPerMillionUsd": 5.0,
+        "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6.1-terra <=272K)",
+        "verifiedAt": "2026-12-28",
+        "maxPromptTokensForPrice": 272000
+      }
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "provider": "openai",
+      "label": "GPT-6.2 Sol",
+      "description": "Kraftig OpenAI GPT-6-standardmodell med bilde- og PDF-støtte.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 35,
+        "latency": 7
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv standardmodell i GPT-6-serien (platform.openai.com) med bilde- og PDF-støtte; ikke testet i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "catalog",
+        "promptPerMillionUsd": 2.0,
+        "completionPerMillionUsd": 10.0,
+        "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6.2-sol <=272K)",
+        "verifiedAt": "2026-12-28",
+        "maxPromptTokensForPrice": 272000
+      }
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "anthropic",
+      "label": "Claude Haiku 5.5",
+      "description": "Rask og svært kostnadseffektiv Claude 5.5-modell for bilag og PDF-fakturaer.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 33,
+        "latency": 10
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv rask og rimelig Claude 5.5-modell (claude.com) med bilde- og PDF-støtte; ikke testet i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "catalog",
+        "promptPerMillionUsd": 0.1,
+        "completionPerMillionUsd": 0.5,
+        "source": "Anthropic API Pricing (claude.com/pricing, claude-haiku-5-5 <=100K)",
+        "verifiedAt": "2026-12-28",
+        "maxPromptTokensForPrice": 100000
+      }
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "provider": "anthropic",
+      "label": "Claude Sonnet 5.6",
+      "description": "Avansert Claude Sonnet 5.6-modell for krevende fakturaer og fortollingsbilag.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 35,
+        "latency": 7
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv Claude Sonnet 5.6-modell (claude.com) med bilde- og PDF-støtte; ikke testet i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "catalog",
+        "promptPerMillionUsd": 2.0,
+        "completionPerMillionUsd": 10.0,
+        "source": "Anthropic API Pricing (claude.com/pricing, claude-sonnet-5-6)",
+        "verifiedAt": "2026-12-28"
+      }
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "label": "Claude Sonnet 5.5",
+      "description": "Stabil Claude Sonnet 5.5-modell med sterk dokument- og PDF-forståelse.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 34,
+        "latency": 7
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv Claude Sonnet 5.5-modell (claude.com) med bilde- og PDF-støtte; ikke testet i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "catalog",
+        "promptPerMillionUsd": 2.0,
+        "completionPerMillionUsd": 10.0,
+        "source": "Anthropic API Pricing (claude.com/pricing, claude-sonnet-5-5)",
+        "verifiedAt": "2026-12-28"
+      }
+    },
+    {
+      "id": "google/gemini-3.5-flash-lite",
+      "provider": "openrouter",
+      "label": "Google: Gemini 3.5 Flash-Lite",
+      "description": "Gemini 3.5 Flash-Lite via OpenRouter; pris hentes direkte fra OpenRouter API.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 34,
+        "latency": 10
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv multimodal OpenRouter-modell (openrouter.ai) med bilde- og dokumentstøtte; ikke testet via OpenRouter i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "unknown",
+        "promptPerMillionUsd": null,
+        "completionPerMillionUsd": null,
+        "source": null,
+        "verifiedAt": null
+      }
+    },
+    {
+      "id": "anthropic/claude-haiku-5.5",
+      "provider": "openrouter",
+      "label": "Anthropic: Claude Haiku 5.5",
+      "description": "Claude Haiku 5.5 via OpenRouter; pris hentes direkte fra OpenRouter API.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 33,
+        "latency": 10
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv multimodal OpenRouter-modell (openrouter.ai) med bilde- og dokumentstøtte; ikke testet via OpenRouter i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "unknown",
+        "promptPerMillionUsd": null,
+        "completionPerMillionUsd": null,
+        "source": null,
+        "verifiedAt": null
+      }
+    },
+    {
+      "id": "openai/gpt-6-luna",
+      "provider": "openrouter",
+      "label": "OpenAI: GPT-6 Luna",
+      "description": "GPT-6 Luna via OpenRouter; pris hentes direkte fra OpenRouter API.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 33,
+        "latency": 10
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv multimodal OpenRouter-modell (openrouter.ai) med bilde- og dokumentstøtte; ikke testet via OpenRouter i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "unknown",
+        "promptPerMillionUsd": null,
+        "completionPerMillionUsd": null,
+        "source": null,
+        "verifiedAt": null
+      }
+    },
+    {
+      "id": "google/gemini-3.8-flash",
+      "provider": "openrouter",
+      "label": "Google: Gemini 3.8 Flash",
+      "description": "Gemini 3.8 Flash via OpenRouter; pris hentes direkte fra OpenRouter API.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 35,
+        "latency": 9
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv multimodal OpenRouter-modell (openrouter.ai) med bilde- og dokumentstøtte; ikke testet via OpenRouter i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "unknown",
+        "promptPerMillionUsd": null,
+        "completionPerMillionUsd": null,
+        "source": null,
+        "verifiedAt": null
+      }
+    },
+    {
+      "id": "openai/gpt-6.1-terra",
+      "provider": "openrouter",
+      "label": "OpenAI: GPT-6.1 Terra",
+      "description": "GPT-6.1 Terra via OpenRouter; pris hentes direkte fra OpenRouter API.",
+      "capabilities": {
+        "image": "assumed",
+        "pdf": "assumed",
+        "structuredJson": "assumed"
+      },
+      "scores": {
+        "docQuality": 35,
+        "latency": 8
+      },
+      "functionalityStatus": "assumed",
+      "functionalitySource": "Aktiv multimodal OpenRouter-modell (openrouter.ai) med bilde- og dokumentstøtte; ikke testet via OpenRouter i appen ennå",
+      "lastVerifiedAt": null,
+      "lifecycleStatus": "active",
+      "shutdownDate": null,
+      "deprecationNote": null,
+      "pricing": {
+        "status": "unknown",
+        "promptPerMillionUsd": null,
+        "completionPerMillionUsd": null,
+        "source": null,
+        "verifiedAt": null
+      }
+    }
+  ],
+  "exactPricing": [
+    {
+      "provider": "gemini",
+      "id": "gemini-3.5-flash-lite",
+      "status": "verified",
+      "promptPerMillionUsd": 0.3,
+      "completionPerMillionUsd": 2.5,
+      "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-3.5-flash-lite)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-3.1-flash-lite",
+      "status": "catalog",
+      "promptPerMillionUsd": 0.25,
+      "completionPerMillionUsd": 1.5,
+      "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-3.1-flash-lite)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-3.8-flash",
+      "status": "catalog",
+      "promptPerMillionUsd": 0.75,
+      "completionPerMillionUsd": 3.75,
+      "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-3.8-flash intro t.o.m. 2026-12-31)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-4-hydrogen",
+      "status": "catalog",
+      "promptPerMillionUsd": 1.5,
+      "completionPerMillionUsd": 7.5,
+      "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-4-hydrogen)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-4-helium",
+      "status": "catalog",
+      "promptPerMillionUsd": 1.5,
+      "completionPerMillionUsd": 7.5,
+      "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-4-helium)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-4-neon",
+      "status": "catalog",
+      "promptPerMillionUsd": 3.0,
+      "completionPerMillionUsd": 15.0,
+      "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-4-neon)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-4-carbon",
+      "status": "catalog",
+      "promptPerMillionUsd": 4.0,
+      "completionPerMillionUsd": 20.0,
+      "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-4-carbon)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-3.1-pro-preview",
+      "status": "catalog",
+      "promptPerMillionUsd": 2.0,
+      "completionPerMillionUsd": 12.0,
+      "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-3.1-pro-preview <=200K)",
+      "verifiedAt": "2026-12-28",
+      "maxPromptTokensForPrice": 200000
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-6-luna",
+      "status": "catalog",
+      "promptPerMillionUsd": 0.1,
+      "completionPerMillionUsd": 0.5,
+      "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6-luna <=272K)",
+      "verifiedAt": "2026-12-28",
+      "maxPromptTokensForPrice": 272000
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-6.1-terra",
+      "status": "catalog",
+      "promptPerMillionUsd": 1.0,
+      "completionPerMillionUsd": 5.0,
+      "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6.1-terra <=272K)",
+      "verifiedAt": "2026-12-28",
+      "maxPromptTokensForPrice": 272000
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-6.2-sol",
+      "status": "catalog",
+      "promptPerMillionUsd": 2.0,
+      "completionPerMillionUsd": 10.0,
+      "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6.2-sol <=272K)",
+      "verifiedAt": "2026-12-28",
+      "maxPromptTokensForPrice": 272000
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-6.3-astra",
+      "status": "catalog",
+      "promptPerMillionUsd": 8.0,
+      "completionPerMillionUsd": 40.0,
+      "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6.3-astra <=272K)",
+      "verifiedAt": "2026-12-28",
+      "maxPromptTokensForPrice": 272000
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-5.6-luna",
+      "status": "catalog",
+      "promptPerMillionUsd": 0.2,
+      "completionPerMillionUsd": 1.2,
+      "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-5.6-luna <=272K)",
+      "verifiedAt": "2026-12-28",
+      "maxPromptTokensForPrice": 272000
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-5.6-terra",
+      "status": "catalog",
+      "promptPerMillionUsd": 2.0,
+      "completionPerMillionUsd": 12.0,
+      "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-5.6-terra <=272K)",
+      "verifiedAt": "2026-12-28",
+      "maxPromptTokensForPrice": 272000
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-5.6-sol",
+      "status": "catalog",
+      "promptPerMillionUsd": 4.0,
+      "completionPerMillionUsd": 20.0,
+      "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-5.6-sol <=272K)",
+      "verifiedAt": "2026-12-28",
+      "maxPromptTokensForPrice": 272000
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-4.1-mini",
+      "status": "catalog",
+      "promptPerMillionUsd": 0.4,
+      "completionPerMillionUsd": 1.6,
+      "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-4.1-mini)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-4.1",
+      "status": "catalog",
+      "promptPerMillionUsd": 2.0,
+      "completionPerMillionUsd": 8.0,
+      "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-4.1)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-4o-mini",
+      "status": "catalog",
+      "promptPerMillionUsd": 0.15,
+      "completionPerMillionUsd": 0.6,
+      "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-4o-mini)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-4o",
+      "status": "catalog",
+      "promptPerMillionUsd": 2.5,
+      "completionPerMillionUsd": 10.0,
+      "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-4o)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-haiku-5-5",
+      "status": "catalog",
+      "promptPerMillionUsd": 0.1,
+      "completionPerMillionUsd": 0.5,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-haiku-5-5 <=100K)",
+      "verifiedAt": "2026-12-28",
+      "maxPromptTokensForPrice": 100000
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-sonnet-5-6",
+      "status": "catalog",
+      "promptPerMillionUsd": 2.0,
+      "completionPerMillionUsd": 10.0,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-sonnet-5-6)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-sonnet-5-5",
+      "status": "catalog",
+      "promptPerMillionUsd": 2.0,
+      "completionPerMillionUsd": 10.0,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-sonnet-5-5)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-opus-5-6",
+      "status": "catalog",
+      "promptPerMillionUsd": 4.0,
+      "completionPerMillionUsd": 20.0,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-opus-5-6)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-opus-5-5",
+      "status": "catalog",
+      "promptPerMillionUsd": 4.0,
+      "completionPerMillionUsd": 20.0,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-opus-5-5)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-fable-5-2",
+      "status": "catalog",
+      "promptPerMillionUsd": 8.0,
+      "completionPerMillionUsd": 40.0,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-fable-5-2)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-sonnet-4-6",
+      "status": "catalog",
+      "promptPerMillionUsd": 3.0,
+      "completionPerMillionUsd": 15.0,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-sonnet-4-6 <=200K)",
+      "verifiedAt": "2026-12-28",
+      "maxPromptTokensForPrice": 200000
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-opus-4-6",
+      "status": "catalog",
+      "promptPerMillionUsd": 5.0,
+      "completionPerMillionUsd": 25.0,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-opus-4-6 <=200K)",
+      "verifiedAt": "2026-12-28",
+      "maxPromptTokensForPrice": 200000
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-opus-4-5",
+      "status": "catalog",
+      "promptPerMillionUsd": 5.0,
+      "completionPerMillionUsd": 25.0,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-opus-4-5)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-opus-4-5-20251101",
+      "status": "catalog",
+      "promptPerMillionUsd": 5.0,
+      "completionPerMillionUsd": 25.0,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-opus-4-5-20251101)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-haiku-4-5",
+      "status": "catalog",
+      "promptPerMillionUsd": 1.0,
+      "completionPerMillionUsd": 5.0,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-haiku-4-5)",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-haiku-4-5-20251001",
+      "status": "catalog",
+      "promptPerMillionUsd": 1.0,
+      "completionPerMillionUsd": 5.0,
+      "source": "Anthropic API Pricing (claude.com/pricing, claude-haiku-4-5-20251001)",
+      "verifiedAt": "2026-12-28"
+    }
+  ],
+  "lifecycleRules": [
+    {
+      "provider": "gemini",
+      "matchType": "prefix",
+      "pattern": "gemini-1.0",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Google Gemini."
+    },
+    {
+      "provider": "gemini",
+      "matchType": "prefix",
+      "pattern": "gemini-1.5",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Google Gemini."
+    },
+    {
+      "provider": "gemini",
+      "matchType": "prefix",
+      "pattern": "gemini-2.0",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Google Gemini."
+    },
+    {
+      "provider": "gemini",
+      "matchType": "prefix",
+      "pattern": "gemini-2.5",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet eller utilgjengelig som egen modell hos Google Gemini."
+    },
+    {
+      "provider": "gemini",
+      "matchType": "prefix",
+      "pattern": "gemini-4-argon",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Google Gemini."
+    },
+    {
+      "provider": "gemini",
+      "matchType": "prefix",
+      "pattern": "gemini-exp-",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet eksperimentell modell hos Google Gemini."
+    },
+    {
+      "provider": "gemini",
+      "matchType": "prefix",
+      "pattern": "gemini-3.6",
+      "status": "deprecated",
+      "shutdownDate": null,
+      "note": "Under utfasing hos Google Gemini."
+    },
+    {
+      "provider": "gemini",
+      "matchType": "prefix",
+      "pattern": "gemini-3.7",
+      "status": "deprecated",
+      "shutdownDate": null,
+      "note": "Under utfasing hos Google Gemini."
+    },
+    {
+      "provider": "gemini",
+      "matchType": "prefix",
+      "pattern": "gemini-3-flash-preview",
+      "status": "deprecated",
+      "shutdownDate": null,
+      "note": "Under utfasing hos Google Gemini."
+    },
+    {
+      "provider": "gemini",
+      "matchType": "prefix",
+      "pattern": "gemini-3-pro-preview",
+      "status": "deprecated",
+      "shutdownDate": null,
+      "note": "Under utfasing hos Google Gemini."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-3.5",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-4-vision",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-4-turbo",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-4.1-nano",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-4.5",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "o4-mini",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "exact",
+      "pattern": "gpt-5",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-5-mini",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-5-nano",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-5-pro",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-4o",
+      "status": "deprecated",
+      "shutdownDate": "2027-01-14",
+      "note": "Planlagt nedstengning 2027-01-14 hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-4.1",
+      "status": "deprecated",
+      "shutdownDate": "2027-01-14",
+      "note": "Planlagt nedstengning 2027-01-14 hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-5.1",
+      "status": "deprecated",
+      "shutdownDate": "2027-04-01",
+      "note": "Planlagt nedstengning 2027-04-01 hos OpenAI."
+    },
+    {
+      "provider": "openai",
+      "matchType": "prefix",
+      "pattern": "gpt-5.4-nano",
+      "status": "deprecated",
+      "shutdownDate": "2027-04-01",
+      "note": "Planlagt nedstengning 2027-04-01 hos OpenAI."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "prefix",
+      "pattern": "claude-2",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Anthropic."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "prefix",
+      "pattern": "claude-3-",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Anthropic."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "prefix",
+      "pattern": "claude-3.5",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Anthropic."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "prefix",
+      "pattern": "claude-3.7",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Anthropic."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "exact",
+      "pattern": "claude-sonnet-4-0",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Anthropic."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "prefix",
+      "pattern": "claude-sonnet-4-20250514",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Anthropic."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "exact",
+      "pattern": "claude-opus-4-0",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Anthropic."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "prefix",
+      "pattern": "claude-opus-4-20250514",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Anthropic."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "prefix",
+      "pattern": "claude-opus-4-1",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Anthropic."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "prefix",
+      "pattern": "claude-sonnet-4-5",
+      "status": "retired",
+      "shutdownDate": null,
+      "note": "Avviklet hos Anthropic."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "prefix",
+      "pattern": "claude-opus-4-5",
+      "status": "deprecated",
+      "shutdownDate": "2027-01-22",
+      "note": "Planlagt nedstengning 2027-01-22 hos Anthropic."
+    },
+    {
+      "provider": "anthropic",
+      "matchType": "prefix",
+      "pattern": "claude-haiku-4-5",
+      "status": "deprecated",
+      "shutdownDate": null,
+      "note": "Under utfasing hos Anthropic."
+    }
+  ]
+}
