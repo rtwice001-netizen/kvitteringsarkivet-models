@@ -2,7 +2,7 @@
 /**
  * Ukentlig oppdateringsagent for Kvitteringsarkivet AI-modellkatalog (models.json).
  *
- * Rent Node.js 22+ ESM-skript uten eksterne npm-avhengigheter.
+ * Rent Node.js 24+ ESM-skript uten eksterne npm-avhengigheter.
  *
  * CLI-flagg:
  *   --validate-only   Validerer kun eksisterende models.json mot strengt skjema.
@@ -25,6 +25,22 @@ const MODELS_PATH = path.resolve(__dirname, '..', 'models.json');
 
 const FETCH_TIMEOUT_MS = 15_000;
 const MAX_DOC_EXCERPT_CHARS = 18_000;
+const MAX_ADVISOR_ATTEMPTS = 4;
+const ADVISOR_RETRY_DELAYS_MS = [10_000, 25_000, 45_000];
+const ADVISOR_TIMEOUT_MS = 75_000;
+const MAX_RETRY_AFTER_MS = 60_000;
+const RETRYABLE_HTTP_STATUSES = new Set([429, 500, 502, 503, 504]);
+const CATALOG_RETRY_DELAYS_MS = [5_000, 15_000];
+const GEMINI_PREFERRED_ADVISOR_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-4-hydrogen',
+  'gemini-3.1-flash-lite',
+];
+const OPENROUTER_ADVISOR_MODELS = [
+  'google/gemini-3.5-flash-lite',
+  'google/gemini-3.8-flash',
+];
 
 const VALID_PROVIDERS = new Set(['gemini', 'openai', 'anthropic', 'openrouter']);
 const VALID_SUPPORT_LEVELS = new Set(['verified', 'assumed', 'unknown', 'unsupported']);
@@ -395,10 +411,15 @@ function validateCatalog(raw) {
   return errors;
 }
 
-function redactSecrets(text) {
+function redactSecrets(text, extraSecrets = []) {
   let out = String(text ?? '');
-  for (const envName of ['GEMINI_API_KEY', 'OPENROUTER_API_KEY']) {
-    const secret = process.env[envName]?.trim();
+  const secrets = [
+    process.env.GEMINI_API_KEY,
+    process.env.OPENROUTER_API_KEY,
+    ...(Array.isArray(extraSecrets) ? extraSecrets : [extraSecrets]),
+  ];
+  for (const raw of secrets) {
+    const secret = typeof raw === 'string' ? raw.trim() : '';
     if (secret && secret.length >= 6) {
       out = out.split(secret).join('[REDACTED]');
     }
@@ -409,11 +430,71 @@ function redactSecrets(text) {
     .replace(/\b(Bearer)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 [REDACTED]');
 }
 
-async function fetchWithTimeout(url, init = {}, timeoutMs = FETCH_TIMEOUT_MS) {
+const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function formatSeconds(ms) {
+  const sec = ms / 1000;
+  return Number.isInteger(sec) ? `${sec} s` : `${sec.toFixed(1)} s`;
+}
+
+function parseRetryAfterMs(headerValue) {
+  if (typeof headerValue !== 'string') return null;
+  const trimmed = headerValue.trim();
+  if (!trimmed) return null;
+  const seconds = Number(trimmed);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.min(MAX_RETRY_AFTER_MS, Math.round(seconds * 1000));
+  }
+  const dateMs = Date.parse(trimmed);
+  if (!Number.isNaN(dateMs)) {
+    const delta = dateMs - Date.now();
+    return Math.min(MAX_RETRY_AFTER_MS, Math.max(0, delta));
+  }
+  return null;
+}
+
+function computeRetryDelayMs(baseDelayMs, retryAfterMs) {
+  const candidate = retryAfterMs !== null ? Math.max(baseDelayMs, retryAfterMs) : baseDelayMs;
+  return Math.min(MAX_RETRY_AFTER_MS, Math.max(0, candidate));
+}
+
+function isAbortOrTimeoutError(err) {
+  if (!err || typeof err !== 'object') return false;
+  return err.name === 'AbortError' || err.name === 'TimeoutError';
+}
+
+function buildGeminiAdvisorModels(geminiModels) {
+  const list = Array.isArray(geminiModels) ? geminiModels : [];
+  if (list.length === 0) {
+    return ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+  }
+
+  const availableIds = new Set(list.map((m) => m?.id).filter((id) => typeof id === 'string' && id.trim()));
+  const selected = [];
+
+  for (const preferred of GEMINI_PREFERRED_ADVISOR_MODELS) {
+    if (availableIds.has(preferred) && !selected.includes(preferred)) {
+      selected.push(preferred);
+    }
+  }
+
+  for (const item of list) {
+    const id = typeof item?.id === 'string' ? item.id.trim() : '';
+    if (!id || selected.includes(id)) continue;
+    if (!/^gemini-.*-flash(?:$|-)/i.test(id)) continue;
+    if (/^gemini-(?:1\.|2\.|3\.0|3\.6|3\.7)/i.test(id)) continue;
+    if (/(?:argon|exp)/i.test(id)) continue;
+    selected.push(id);
+  }
+
+  return selected.length > 0 ? selected : ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+}
+
+async function fetchWithTimeout(url, init = {}, timeoutMs = FETCH_TIMEOUT_MS, fetchImpl = fetch) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    return await fetchImpl(url, { ...init, signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
@@ -456,12 +537,48 @@ async function fetchDocExcerpt(url, label) {
   }
 }
 
-async function fetchOpenRouterCatalog() {
-  const res = await fetchWithTimeout('https://openrouter.ai/api/v1/models', {
-    headers: { Accept: 'application/json' },
-  });
-  if (!res.ok) throw new Error(`OpenRouter /api/v1/models svarte HTTP ${res.status}`);
-  const payload = await res.json();
+async function fetchOpenRouterCatalog(fetchImpl = fetch, sleepImpl = defaultSleep) {
+  let payload = null;
+  let lastError = null;
+  const maxAttempts = CATALOG_RETRY_DELAYS_MS.length + 1;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const res = await fetchWithTimeout(
+        'https://openrouter.ai/api/v1/models',
+        { headers: { Accept: 'application/json' } },
+        FETCH_TIMEOUT_MS,
+        fetchImpl,
+      );
+      if (res.ok) {
+        payload = await res.json();
+        break;
+      }
+      lastError = new Error(`OpenRouter /api/v1/models svarte HTTP ${res.status}`);
+      if (!RETRYABLE_HTTP_STATUSES.has(res.status) || attempt >= maxAttempts) {
+        throw lastError;
+      }
+      const delayMs = computeRetryDelayMs(
+        CATALOG_RETRY_DELAYS_MS[attempt - 1],
+        parseRetryAfterMs(res.headers?.get?.('retry-after')),
+      );
+      console.warn(
+        `[Katalog] OpenRouter svarte HTTP ${res.status} (forsøk ${attempt}/${maxAttempts}). Venter ${formatSeconds(delayMs)}...`,
+      );
+      await sleepImpl(delayMs);
+    } catch (err) {
+      if (attempt >= maxAttempts || (err instanceof Error && /^OpenRouter \/api\/v1\/models svarte HTTP (?!429|500|502|503|504)/.test(err.message))) {
+        throw err;
+      }
+      lastError = err;
+      const delayMs = CATALOG_RETRY_DELAYS_MS[attempt - 1];
+      console.warn(
+        `[Katalog] OpenRouter feilet (${redactSecrets(err instanceof Error ? err.message : String(err))}, forsøk ${attempt}/${maxAttempts}). Venter ${formatSeconds(delayMs)}...`,
+      );
+      await sleepImpl(delayMs);
+    }
+  }
+  if (!payload) throw lastError ?? new Error('Kunne ikke hente OpenRouter-katalog.');
   const list = Array.isArray(payload?.data) ? payload.data : [];
 
   const priceMap = new Map();
@@ -513,105 +630,312 @@ async function fetchOpenRouterCatalog() {
   return { priceMap, focusedModels, totalDocumentModels: documentModels.length };
 }
 
-async function fetchGeminiModelsList(geminiKey) {
+async function fetchGeminiModelsList(geminiKey, fetchImpl = fetch, sleepImpl = defaultSleep) {
   if (!geminiKey) return [];
-  try {
-    const res = await fetchWithTimeout(
-      'https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',
-      { headers: { 'x-goog-api-key': geminiKey, Accept: 'application/json' } },
-    );
-    if (!res.ok) return [];
-    const payload = await res.json();
-    const list = Array.isArray(payload?.models) ? payload.models : [];
-    return list
-      .filter((m) => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-      .map((m) => ({
-        id: String(m.name ?? '').replace(/^models\//i, '').trim(),
-        displayName: typeof m.displayName === 'string' ? m.displayName : '',
-        description: typeof m.description === 'string' ? m.description.slice(0, 140) : '',
-      }))
-      .filter((m) => m.id && !isNonDocumentModelId('gemini', m.id));
-  } catch {
-    return [];
+  const maxAttempts = 2;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const res = await fetchWithTimeout(
+        'https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',
+        { headers: { 'x-goog-api-key': geminiKey, Accept: 'application/json' } },
+        FETCH_TIMEOUT_MS,
+        fetchImpl,
+      );
+      if (res.ok) {
+        const payload = await res.json();
+        const list = Array.isArray(payload?.models) ? payload.models : [];
+        return list
+          .filter((m) => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map((m) => ({
+            id: String(m.name ?? '').replace(/^models\//i, '').trim(),
+            displayName: typeof m.displayName === 'string' ? m.displayName : '',
+            description: typeof m.description === 'string' ? m.description.slice(0, 140) : '',
+          }))
+          .filter((m) => m.id && !isNonDocumentModelId('gemini', m.id));
+      }
+      if (!RETRYABLE_HTTP_STATUSES.has(res.status) || attempt >= maxAttempts) {
+        return [];
+      }
+      console.warn(
+        `[Katalog] Gemini /v1beta/models svarte HTTP ${res.status} (forsøk ${attempt}/${maxAttempts}). Venter 5 s...`,
+      );
+      await sleepImpl(5_000);
+    } catch {
+      if (attempt >= maxAttempts) return [];
+      console.warn(`[Katalog] Gemini /v1beta/models nettverksfeil (forsøk ${attempt}/${maxAttempts}). Venter 5 s...`);
+      await sleepImpl(5_000);
+    }
+  }
+  return [];
+}
+
+class AdvisorCallError extends Error {
+  constructor(message, { retryable = false, modelUnavailable = false, retryAfterMs = null } = {}) {
+    super(message);
+    this.name = 'AdvisorCallError';
+    this.retryable = retryable;
+    this.modelUnavailable = modelUnavailable;
+    this.retryAfterMs = retryAfterMs;
   }
 }
 
-async function callLowCostAdvisor({ promptText, geminiKey, openRouterKey, geminiModels }) {
-  if (geminiKey) {
-    const preferred = [
-      'gemini-3.5-flash-lite',
-      'gemini-3.1-flash-lite',
-      'gemini-2.5-flash',
-    ];
-    const availableIds = new Set(geminiModels.map((m) => m.id));
-    const chosenModel =
-      preferred.find((id) => availableIds.has(id)) ??
-      'gemini-3.5-flash-lite';
+async function runAdvisorProviderWithRetries({
+  providerLabel,
+  candidates,
+  invokeModel,
+  sleepImpl,
+  apiKey,
+}) {
+  const unavailableModels = new Set();
+  const primaryModel = candidates[0];
 
-    const res = await fetchWithTimeout(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': geminiKey,
-        },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: promptText }] }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: 'application/json',
-          },
-        }),
-      },
-      60_000,
+  const pickModelForAttempt = (attemptNumber) => {
+    const remaining = candidates.filter((id) => !unavailableModels.has(id));
+    if (remaining.length === 0) return null;
+    if (attemptNumber <= 2 && remaining.includes(primaryModel)) {
+      return primaryModel;
+    }
+    const fallback = remaining.find((id) => id !== primaryModel);
+    return fallback ?? remaining[0];
+  };
+
+  let lastError = null;
+  for (let attempt = 1; attempt <= MAX_ADVISOR_ATTEMPTS; attempt += 1) {
+    const chosenModel = pickModelForAttempt(attempt);
+    if (!chosenModel) {
+      break;
+    }
+
+    console.log(
+      `[AI-rådgiver] Forsøk ${attempt}/${MAX_ADVISOR_ATTEMPTS} med ${providerLabel}:${chosenModel}...`,
     );
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(`Gemini API feilet (HTTP ${res.status}): ${redactSecrets(errText.slice(0, 300))}`);
+
+    try {
+      const proposal = await invokeModel(chosenModel);
+      console.log(
+        `[AI-rådgiver] Vellykket svar fra ${providerLabel}:${chosenModel} på forsøk ${attempt}/${MAX_ADVISOR_ATTEMPTS}.`,
+      );
+      return { advisor: `${providerLabel}:${chosenModel}`, proposal };
+    } catch (err) {
+      const safeMsg = redactSecrets(err instanceof Error ? err.message : String(err), apiKey);
+      const isStructured = err instanceof AdvisorCallError;
+      const isModelUnavailable = isStructured && err.modelUnavailable;
+      const isRetryable = isStructured ? err.retryable : true;
+      const retryAfterMs = isStructured ? err.retryAfterMs : null;
+
+      lastError = new AdvisorCallError(safeMsg, {
+        retryable: isRetryable,
+        modelUnavailable: isModelUnavailable,
+        retryAfterMs,
+      });
+
+      if (isModelUnavailable) {
+        unavailableModels.add(chosenModel);
+        const nextModel = pickModelForAttempt(attempt + 1);
+        if (!nextModel || attempt >= MAX_ADVISOR_ATTEMPTS) {
+          throw lastError;
+        }
+        console.warn(
+          `[AI-rådgiver] ${providerLabel}:${chosenModel} svarte HTTP 404 (utilgjengelig) – bytter umiddelbart til reservemodell ${nextModel}.`,
+        );
+        continue;
+      }
+
+      if (!isRetryable || attempt >= MAX_ADVISOR_ATTEMPTS) {
+        console.error(
+          `[AI-rådgiver] Forsøk ${attempt}/${MAX_ADVISOR_ATTEMPTS} med ${providerLabel}:${chosenModel} feilet endelig: ${safeMsg}`,
+        );
+        throw lastError;
+      }
+
+      const nextModel = pickModelForAttempt(attempt + 1);
+      const delayMs = computeRetryDelayMs(
+        ADVISOR_RETRY_DELAYS_MS[attempt - 1] ?? ADVISOR_RETRY_DELAYS_MS[ADVISOR_RETRY_DELAYS_MS.length - 1],
+        retryAfterMs,
+      );
+      const switchNote =
+        nextModel && nextModel !== chosenModel
+          ? ` Bytter til reservemodell ${nextModel}.`
+          : '';
+      console.warn(
+        `[AI-rådgiver] Forsøk ${attempt}/${MAX_ADVISOR_ATTEMPTS} med ${providerLabel}:${chosenModel} feilet (${safeMsg}).${switchNote} Venter ${formatSeconds(delayMs)} før neste forsøk...`,
+      );
+      await sleepImpl(delayMs);
     }
-    const data = await res.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (typeof rawText !== 'string' || !rawText.trim()) {
-      throw new Error('Gemini API returnerte tomt svar.');
-    }
-    return { advisor: `gemini:${chosenModel}`, proposal: JSON.parse(rawText) };
   }
 
-  if (openRouterKey) {
-    const chosenModel = 'google/gemini-3.5-flash-lite';
-    const res = await fetchWithTimeout(
-      'https://openrouter.ai/api/v1/chat/completions',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${openRouterKey}`,
-          'HTTP-Referer': 'https://github.com/rtwice001-netizen/kvitteringsarkivet-models',
-          'X-Title': 'Kvitteringsarkivet Models Updater',
-        },
-        body: JSON.stringify({
-          model: chosenModel,
-          temperature: 0.1,
-          response_format: { type: 'json_object' },
-          messages: [{ role: 'user', content: promptText }],
-        }),
-      },
-      60_000,
+  throw lastError ?? new AdvisorCallError(`Ingen tilgjengelige modeller for ${providerLabel}.`, { retryable: true });
+}
+
+async function parseAdvisorJsonResponse(providerName, chosenModel, rawText) {
+  if (typeof rawText !== 'string' || !rawText.trim()) {
+    throw new AdvisorCallError(
+      `${providerName} API (${chosenModel}) returnerte tomt svar.`,
+      { retryable: true },
     );
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(`OpenRouter API feilet (HTTP ${res.status}): ${redactSecrets(errText.slice(0, 300))}`);
+  }
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    throw new AdvisorCallError(
+      `${providerName} API (${chosenModel}) returnerte ugyldig eller avkortet JSON.`,
+      { retryable: true },
+    );
+  }
+}
+
+async function callLowCostAdvisor({
+  promptText,
+  geminiKey,
+  openRouterKey,
+  geminiModels,
+  fetchImpl = fetch,
+  sleepImpl = defaultSleep,
+}) {
+  const cleanGeminiKey = geminiKey?.trim() ?? '';
+  const cleanOpenRouterKey = openRouterKey?.trim() ?? '';
+  let lastTransientError = null;
+
+  if (cleanGeminiKey) {
+    const geminiCandidates = buildGeminiAdvisorModels(geminiModels);
+    try {
+      return await runAdvisorProviderWithRetries({
+        providerLabel: 'gemini',
+        candidates: geminiCandidates,
+        sleepImpl,
+        apiKey: cleanGeminiKey,
+        invokeModel: async (chosenModel) => {
+          let res;
+          try {
+            res = await fetchWithTimeout(
+              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'x-goog-api-key': cleanGeminiKey,
+                },
+                body: JSON.stringify({
+                  contents: [{ role: 'user', parts: [{ text: promptText }] }],
+                  generationConfig: {
+                    temperature: 0.1,
+                    responseMimeType: 'application/json',
+                  },
+                }),
+              },
+              ADVISOR_TIMEOUT_MS,
+              fetchImpl,
+            );
+          } catch (err) {
+            const reason = isAbortOrTimeoutError(err)
+              ? `timeout etter ${formatSeconds(ADVISOR_TIMEOUT_MS)}`
+              : err instanceof Error
+                ? err.message
+                : String(err);
+            throw new AdvisorCallError(
+              `Gemini API nettverksfeil (${chosenModel}): ${redactSecrets(reason, cleanGeminiKey)}`,
+              { retryable: true },
+            );
+          }
+
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            const detail = redactSecrets(errText.slice(0, 300), cleanGeminiKey);
+            const message = `Gemini API feilet (HTTP ${res.status}, ${chosenModel}): ${detail}`;
+            if (res.status === 404) {
+              throw new AdvisorCallError(message, { modelUnavailable: true, retryable: false });
+            }
+            if (RETRYABLE_HTTP_STATUSES.has(res.status)) {
+              throw new AdvisorCallError(message, {
+                retryable: true,
+                retryAfterMs: parseRetryAfterMs(res.headers?.get?.('retry-after')),
+              });
+            }
+            throw new AdvisorCallError(message, { retryable: false });
+          }
+
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          return parseAdvisorJsonResponse('Gemini', chosenModel, rawText);
+        },
+      });
+    } catch (err) {
+      if (err instanceof AdvisorCallError && err.retryable && cleanOpenRouterKey) {
+        lastTransientError = err;
+        console.warn(
+          '[AI-rådgiver] Alle Gemini-forsøk feilet midlertidig – prøver OpenRouter som ekstra sikkerhetsnett.',
+        );
+      } else {
+        throw err;
+      }
     }
-    const data = await res.json();
-    const rawText = data?.choices?.[0]?.message?.content;
-    if (typeof rawText !== 'string' || !rawText.trim()) {
-      throw new Error('OpenRouter returnerte tomt svar.');
-    }
-    return { advisor: `openrouter:${chosenModel}`, proposal: JSON.parse(rawText) };
   }
 
-  throw new Error('Mangler GEMINI_API_KEY eller OPENROUTER_API_KEY i miljøet.');
+  if (cleanOpenRouterKey) {
+    return await runAdvisorProviderWithRetries({
+      providerLabel: 'openrouter',
+      candidates: OPENROUTER_ADVISOR_MODELS,
+      sleepImpl,
+      apiKey: cleanOpenRouterKey,
+      invokeModel: async (chosenModel) => {
+        let res;
+        try {
+          res = await fetchWithTimeout(
+            'https://openrouter.ai/api/v1/chat/completions',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${cleanOpenRouterKey}`,
+                'HTTP-Referer': 'https://github.com/rtwice001-netizen/kvitteringsarkivet-models',
+                'X-Title': 'Kvitteringsarkivet Models Updater',
+              },
+              body: JSON.stringify({
+                model: chosenModel,
+                temperature: 0.1,
+                response_format: { type: 'json_object' },
+                messages: [{ role: 'user', content: promptText }],
+              }),
+            },
+            ADVISOR_TIMEOUT_MS,
+            fetchImpl,
+          );
+        } catch (err) {
+          const reason = isAbortOrTimeoutError(err)
+            ? `timeout etter ${formatSeconds(ADVISOR_TIMEOUT_MS)}`
+            : err instanceof Error
+              ? err.message
+              : String(err);
+          throw new AdvisorCallError(
+            `OpenRouter API nettverksfeil (${chosenModel}): ${redactSecrets(reason, cleanOpenRouterKey)}`,
+            { retryable: true },
+          );
+        }
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          const detail = redactSecrets(errText.slice(0, 300), cleanOpenRouterKey);
+          const message = `OpenRouter API feilet (HTTP ${res.status}, ${chosenModel}): ${detail}`;
+          if (res.status === 404) {
+            throw new AdvisorCallError(message, { modelUnavailable: true, retryable: false });
+          }
+          if (RETRYABLE_HTTP_STATUSES.has(res.status)) {
+            throw new AdvisorCallError(message, {
+              retryable: true,
+              retryAfterMs: parseRetryAfterMs(res.headers?.get?.('retry-after')),
+            });
+          }
+          throw new AdvisorCallError(message, { retryable: false });
+        }
+
+        const data = await res.json();
+        const rawText = data?.choices?.[0]?.message?.content;
+        return parseAdvisorJsonResponse('OpenRouter', chosenModel, rawText);
+      },
+    });
+  }
+
+  throw lastTransientError ?? new Error('Mangler GEMINI_API_KEY eller OPENROUTER_API_KEY i miljøet.');
 }
 
 function enforceHardGuardrails(currentCatalog, proposedCatalog, openRouterPriceMap, todayIso) {
@@ -888,7 +1212,15 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error(redactSecrets(err instanceof Error ? err.message : String(err)));
-  process.exit(1);
-});
+export { callLowCostAdvisor, buildGeminiAdvisorModels, validateCatalog };
+
+const isDirectCliRun =
+  typeof process.argv[1] === 'string' &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectCliRun) {
+  main().catch((err) => {
+    console.error(redactSecrets(err instanceof Error ? err.message : String(err)));
+    process.exit(1);
+  });
+}
