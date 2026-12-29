@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T00:00:00.000Z",
+  "updatedAt": "2026-12-29T01:28:30.120Z",
   "curatedModels": [
     {
       "id": "gemini-3.5-flash-lite",
@@ -47,9 +47,9 @@
       "functionalityStatus": "assumed",
       "functionalitySource": "Aktiv Gemini 3.x Flash-Lite-modell (ai.google.dev) med multimodal bilde-/PDF-støtte; ikke testet i appen ennå",
       "lastVerifiedAt": null,
-      "lifecycleStatus": "active",
-      "shutdownDate": null,
-      "deprecationNote": null,
+      "lifecycleStatus": "deprecated",
+      "shutdownDate": "2027-05-07",
+      "deprecationNote": "Under utfasing hos Google Gemini, planlagt nedstengning 2027-05-07.",
       "pricing": {
         "status": "catalog",
         "promptPerMillionUsd": 0.25,
@@ -165,8 +165,8 @@
       "deprecationNote": null,
       "pricing": {
         "status": "catalog",
-        "promptPerMillionUsd": 1.0,
-        "completionPerMillionUsd": 5.0,
+        "promptPerMillionUsd": 1,
+        "completionPerMillionUsd": 5,
         "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6.1-terra <=272K)",
         "verifiedAt": "2026-12-28",
         "maxPromptTokensForPrice": 272000
@@ -194,8 +194,8 @@
       "deprecationNote": null,
       "pricing": {
         "status": "catalog",
-        "promptPerMillionUsd": 2.0,
-        "completionPerMillionUsd": 10.0,
+        "promptPerMillionUsd": 2,
+        "completionPerMillionUsd": 10,
         "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6.2-sol <=272K)",
         "verifiedAt": "2026-12-28",
         "maxPromptTokensForPrice": 272000
@@ -252,8 +252,8 @@
       "deprecationNote": null,
       "pricing": {
         "status": "catalog",
-        "promptPerMillionUsd": 2.0,
-        "completionPerMillionUsd": 10.0,
+        "promptPerMillionUsd": 2,
+        "completionPerMillionUsd": 10,
         "source": "Anthropic API Pricing (claude.com/pricing, claude-sonnet-5-6)",
         "verifiedAt": "2026-12-28"
       }
@@ -280,8 +280,8 @@
       "deprecationNote": null,
       "pricing": {
         "status": "catalog",
-        "promptPerMillionUsd": 2.0,
-        "completionPerMillionUsd": 10.0,
+        "promptPerMillionUsd": 2,
+        "completionPerMillionUsd": 10,
         "source": "Anthropic API Pricing (claude.com/pricing, claude-sonnet-5-5)",
         "verifiedAt": "2026-12-28"
       }
@@ -307,11 +307,11 @@
       "shutdownDate": null,
       "deprecationNote": null,
       "pricing": {
-        "status": "unknown",
-        "promptPerMillionUsd": null,
-        "completionPerMillionUsd": null,
-        "source": null,
-        "verifiedAt": null
+        "status": "catalog",
+        "promptPerMillionUsd": 0.3,
+        "completionPerMillionUsd": 2.5,
+        "source": "OpenRouter /api/v1/models",
+        "verifiedAt": "2026-12-29"
       }
     },
     {
@@ -335,11 +335,11 @@
       "shutdownDate": null,
       "deprecationNote": null,
       "pricing": {
-        "status": "unknown",
-        "promptPerMillionUsd": null,
-        "completionPerMillionUsd": null,
-        "source": null,
-        "verifiedAt": null
+        "status": "catalog",
+        "promptPerMillionUsd": 0.1,
+        "completionPerMillionUsd": 0.5,
+        "source": "OpenRouter /api/v1/models",
+        "verifiedAt": "2026-12-29"
       }
     },
     {
@@ -363,11 +363,11 @@
       "shutdownDate": null,
       "deprecationNote": null,
       "pricing": {
-        "status": "unknown",
-        "promptPerMillionUsd": null,
-        "completionPerMillionUsd": null,
-        "source": null,
-        "verifiedAt": null
+        "status": "catalog",
+        "promptPerMillionUsd": 0.1,
+        "completionPerMillionUsd": 0.5,
+        "source": "OpenRouter /api/v1/models",
+        "verifiedAt": "2026-12-29"
       }
     },
     {
@@ -391,11 +391,11 @@
       "shutdownDate": null,
       "deprecationNote": null,
       "pricing": {
-        "status": "unknown",
-        "promptPerMillionUsd": null,
-        "completionPerMillionUsd": null,
-        "source": null,
-        "verifiedAt": null
+        "status": "catalog",
+        "promptPerMillionUsd": 0.825,
+        "completionPerMillionUsd": 4.125,
+        "source": "OpenRouter /api/v1/models",
+        "verifiedAt": "2026-12-29"
       }
     },
     {
@@ -419,11 +419,11 @@
       "shutdownDate": null,
       "deprecationNote": null,
       "pricing": {
-        "status": "unknown",
-        "promptPerMillionUsd": null,
-        "completionPerMillionUsd": null,
-        "source": null,
-        "verifiedAt": null
+        "status": "catalog",
+        "promptPerMillionUsd": 1,
+        "completionPerMillionUsd": 5,
+        "source": "OpenRouter /api/v1/models",
+        "verifiedAt": "2026-12-29"
       }
     }
   ],
@@ -477,8 +477,8 @@
       "provider": "gemini",
       "id": "gemini-4-neon",
       "status": "catalog",
-      "promptPerMillionUsd": 3.0,
-      "completionPerMillionUsd": 15.0,
+      "promptPerMillionUsd": 3,
+      "completionPerMillionUsd": 15,
       "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-4-neon)",
       "verifiedAt": "2026-12-28"
     },
@@ -486,8 +486,8 @@
       "provider": "gemini",
       "id": "gemini-4-carbon",
       "status": "catalog",
-      "promptPerMillionUsd": 4.0,
-      "completionPerMillionUsd": 20.0,
+      "promptPerMillionUsd": 4,
+      "completionPerMillionUsd": 20,
       "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-4-carbon)",
       "verifiedAt": "2026-12-28"
     },
@@ -495,8 +495,8 @@
       "provider": "gemini",
       "id": "gemini-3.1-pro-preview",
       "status": "catalog",
-      "promptPerMillionUsd": 2.0,
-      "completionPerMillionUsd": 12.0,
+      "promptPerMillionUsd": 2,
+      "completionPerMillionUsd": 12,
       "source": "Google Gemini Developer API Pricing (ai.google.dev, gemini-3.1-pro-preview <=200K)",
       "verifiedAt": "2026-12-28",
       "maxPromptTokensForPrice": 200000
@@ -515,8 +515,8 @@
       "provider": "openai",
       "id": "gpt-6.1-terra",
       "status": "catalog",
-      "promptPerMillionUsd": 1.0,
-      "completionPerMillionUsd": 5.0,
+      "promptPerMillionUsd": 1,
+      "completionPerMillionUsd": 5,
       "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6.1-terra <=272K)",
       "verifiedAt": "2026-12-28",
       "maxPromptTokensForPrice": 272000
@@ -525,8 +525,8 @@
       "provider": "openai",
       "id": "gpt-6.2-sol",
       "status": "catalog",
-      "promptPerMillionUsd": 2.0,
-      "completionPerMillionUsd": 10.0,
+      "promptPerMillionUsd": 2,
+      "completionPerMillionUsd": 10,
       "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6.2-sol <=272K)",
       "verifiedAt": "2026-12-28",
       "maxPromptTokensForPrice": 272000
@@ -535,8 +535,8 @@
       "provider": "openai",
       "id": "gpt-6.3-astra",
       "status": "catalog",
-      "promptPerMillionUsd": 8.0,
-      "completionPerMillionUsd": 40.0,
+      "promptPerMillionUsd": 8,
+      "completionPerMillionUsd": 40,
       "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-6.3-astra <=272K)",
       "verifiedAt": "2026-12-28",
       "maxPromptTokensForPrice": 272000
@@ -555,8 +555,8 @@
       "provider": "openai",
       "id": "gpt-5.6-terra",
       "status": "catalog",
-      "promptPerMillionUsd": 2.0,
-      "completionPerMillionUsd": 12.0,
+      "promptPerMillionUsd": 2,
+      "completionPerMillionUsd": 12,
       "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-5.6-terra <=272K)",
       "verifiedAt": "2026-12-28",
       "maxPromptTokensForPrice": 272000
@@ -565,8 +565,8 @@
       "provider": "openai",
       "id": "gpt-5.6-sol",
       "status": "catalog",
-      "promptPerMillionUsd": 4.0,
-      "completionPerMillionUsd": 20.0,
+      "promptPerMillionUsd": 4,
+      "completionPerMillionUsd": 20,
       "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-5.6-sol <=272K)",
       "verifiedAt": "2026-12-28",
       "maxPromptTokensForPrice": 272000
@@ -584,8 +584,8 @@
       "provider": "openai",
       "id": "gpt-4.1",
       "status": "catalog",
-      "promptPerMillionUsd": 2.0,
-      "completionPerMillionUsd": 8.0,
+      "promptPerMillionUsd": 2,
+      "completionPerMillionUsd": 8,
       "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-4.1)",
       "verifiedAt": "2026-12-28"
     },
@@ -603,7 +603,7 @@
       "id": "gpt-4o",
       "status": "catalog",
       "promptPerMillionUsd": 2.5,
-      "completionPerMillionUsd": 10.0,
+      "completionPerMillionUsd": 10,
       "source": "OpenAI API Pricing (openai.com/api/pricing, gpt-4o)",
       "verifiedAt": "2026-12-28"
     },
@@ -621,8 +621,8 @@
       "provider": "anthropic",
       "id": "claude-sonnet-5-6",
       "status": "catalog",
-      "promptPerMillionUsd": 2.0,
-      "completionPerMillionUsd": 10.0,
+      "promptPerMillionUsd": 2,
+      "completionPerMillionUsd": 10,
       "source": "Anthropic API Pricing (claude.com/pricing, claude-sonnet-5-6)",
       "verifiedAt": "2026-12-28"
     },
@@ -630,8 +630,8 @@
       "provider": "anthropic",
       "id": "claude-sonnet-5-5",
       "status": "catalog",
-      "promptPerMillionUsd": 2.0,
-      "completionPerMillionUsd": 10.0,
+      "promptPerMillionUsd": 2,
+      "completionPerMillionUsd": 10,
       "source": "Anthropic API Pricing (claude.com/pricing, claude-sonnet-5-5)",
       "verifiedAt": "2026-12-28"
     },
@@ -639,8 +639,8 @@
       "provider": "anthropic",
       "id": "claude-opus-5-6",
       "status": "catalog",
-      "promptPerMillionUsd": 4.0,
-      "completionPerMillionUsd": 20.0,
+      "promptPerMillionUsd": 4,
+      "completionPerMillionUsd": 20,
       "source": "Anthropic API Pricing (claude.com/pricing, claude-opus-5-6)",
       "verifiedAt": "2026-12-28"
     },
@@ -648,8 +648,8 @@
       "provider": "anthropic",
       "id": "claude-opus-5-5",
       "status": "catalog",
-      "promptPerMillionUsd": 4.0,
-      "completionPerMillionUsd": 20.0,
+      "promptPerMillionUsd": 4,
+      "completionPerMillionUsd": 20,
       "source": "Anthropic API Pricing (claude.com/pricing, claude-opus-5-5)",
       "verifiedAt": "2026-12-28"
     },
@@ -657,8 +657,8 @@
       "provider": "anthropic",
       "id": "claude-fable-5-2",
       "status": "catalog",
-      "promptPerMillionUsd": 8.0,
-      "completionPerMillionUsd": 40.0,
+      "promptPerMillionUsd": 8,
+      "completionPerMillionUsd": 40,
       "source": "Anthropic API Pricing (claude.com/pricing, claude-fable-5-2)",
       "verifiedAt": "2026-12-28"
     },
@@ -666,8 +666,8 @@
       "provider": "anthropic",
       "id": "claude-sonnet-4-6",
       "status": "catalog",
-      "promptPerMillionUsd": 3.0,
-      "completionPerMillionUsd": 15.0,
+      "promptPerMillionUsd": 3,
+      "completionPerMillionUsd": 15,
       "source": "Anthropic API Pricing (claude.com/pricing, claude-sonnet-4-6 <=200K)",
       "verifiedAt": "2026-12-28",
       "maxPromptTokensForPrice": 200000
@@ -676,8 +676,8 @@
       "provider": "anthropic",
       "id": "claude-opus-4-6",
       "status": "catalog",
-      "promptPerMillionUsd": 5.0,
-      "completionPerMillionUsd": 25.0,
+      "promptPerMillionUsd": 5,
+      "completionPerMillionUsd": 25,
       "source": "Anthropic API Pricing (claude.com/pricing, claude-opus-4-6 <=200K)",
       "verifiedAt": "2026-12-28",
       "maxPromptTokensForPrice": 200000
@@ -686,8 +686,8 @@
       "provider": "anthropic",
       "id": "claude-opus-4-5",
       "status": "catalog",
-      "promptPerMillionUsd": 5.0,
-      "completionPerMillionUsd": 25.0,
+      "promptPerMillionUsd": 5,
+      "completionPerMillionUsd": 25,
       "source": "Anthropic API Pricing (claude.com/pricing, claude-opus-4-5)",
       "verifiedAt": "2026-12-28"
     },
@@ -695,8 +695,8 @@
       "provider": "anthropic",
       "id": "claude-opus-4-5-20251101",
       "status": "catalog",
-      "promptPerMillionUsd": 5.0,
-      "completionPerMillionUsd": 25.0,
+      "promptPerMillionUsd": 5,
+      "completionPerMillionUsd": 25,
       "source": "Anthropic API Pricing (claude.com/pricing, claude-opus-4-5-20251101)",
       "verifiedAt": "2026-12-28"
     },
@@ -704,8 +704,8 @@
       "provider": "anthropic",
       "id": "claude-haiku-4-5",
       "status": "catalog",
-      "promptPerMillionUsd": 1.0,
-      "completionPerMillionUsd": 5.0,
+      "promptPerMillionUsd": 1,
+      "completionPerMillionUsd": 5,
       "source": "Anthropic API Pricing (claude.com/pricing, claude-haiku-4-5)",
       "verifiedAt": "2026-12-28"
     },
@@ -713,8 +713,8 @@
       "provider": "anthropic",
       "id": "claude-haiku-4-5-20251001",
       "status": "catalog",
-      "promptPerMillionUsd": 1.0,
-      "completionPerMillionUsd": 5.0,
+      "promptPerMillionUsd": 1,
+      "completionPerMillionUsd": 5,
       "source": "Anthropic API Pricing (claude.com/pricing, claude-haiku-4-5-20251001)",
       "verifiedAt": "2026-12-28"
     }
@@ -757,8 +757,8 @@
       "matchType": "prefix",
       "pattern": "gemini-4-argon",
       "status": "retired",
-      "shutdownDate": null,
-      "note": "Avviklet hos Google Gemini."
+      "shutdownDate": "2026-12-15",
+      "note": "Avviklet hos Google Gemini, automatisk ruting til gemini-4-carbon fra 2026-12-15."
     },
     {
       "provider": "gemini",
