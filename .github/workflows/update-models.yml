@@ -14,12 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Hent repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Sett opp Node.js 22
-        uses: actions/setup-node@v4
+      - name: Sett opp Node.js 24
+        uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Kjør ukentlig modelloppdatering
         env:
@@ -31,7 +31,7 @@ jobs:
         run: node scripts/update-models.mjs --validate-only
 
       - name: Opprett eller oppdater Pull Request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: chore/weekly-models-update
           base: main
